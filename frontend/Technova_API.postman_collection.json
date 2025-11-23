@@ -1,0 +1,721 @@
+{
+  "info": {
+    "name": "Technova API - Tienda Electrónica",
+    "description": "API REST completa para la tienda electrónica Technova\n\n## Características\n- ✅ 22 endpoints funcionales\n- ✅ Autenticación JWT\n- ✅ Validación de datos\n- ✅ Manejo de errores profesional\n- ✅ 4 entidades: Usuarios, Productos, Órdenes, Categorías",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "technova-api-2024"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "TOKEN",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ADMIN_TOKEN",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "USER_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "PRODUCT_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "CATEGORY_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ORDER_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TRANSBANK_TOKEN",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Autenticación",
+      "item": [
+        {
+          "name": "Login Usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('TOKEN', jsonData.data.token);",
+                  "    pm.environment.set('USER_ID', jsonData.data.usuario.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente@example.com\",\n  \"contrasena\": \"cliente123\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios/login",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios", "login"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Éxito",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"cliente@example.com\", \"contrasena\": \"cliente123\"}"
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/usuarios/login",
+                  "host": ["{{BASE_URL}}"],
+                  "path": ["usuarios", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login exitoso\",\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"usuario\": {\n      \"id\": \"uuid\",\n      \"nombre\": \"Juan Cliente\",\n      \"email\": \"cliente@example.com\",\n      \"rol\": \"cliente\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Registro Usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo Usuario\",\n  \"email\": \"nuevo@example.com\",\n  \"contrasena\": \"micontraseña123\",\n  \"telefono\": \"+34 600 222 222\",\n  \"direccion\": \"Mi dirección\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios/registro",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios", "registro"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Usuarios",
+      "item": [
+        {
+          "name": "Obtener Perfil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios/perfil",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios", "perfil"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios/{{USER_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios", "{{USER_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Listar Usuarios (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar Usuario (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Actualizado\",\n  \"telefono\": \"+34 600 999 999\",\n  \"direccion\": \"Nueva dirección\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios/{{USER_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios", "{{USER_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar Usuario (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/usuarios/{{USER_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["usuarios", "{{USER_ID}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛍️ Productos",
+      "item": [
+        {
+          "name": "Listar Productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        pm.environment.set('PRODUCT_ID', jsonData.data[0].id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/productos?pagina=1&limite=12",
+              "host": ["{{BASE_URL}}"],
+              "path": ["productos"],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "12"
+                },
+                {
+                  "key": "categoria_id",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "busqueda",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/productos/{{PRODUCT_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["productos", "{{PRODUCT_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Crear Producto (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('PRODUCT_ID', jsonData.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo Laptop Gaming\",\n  \"descripcion\": \"Laptop de alta performance para gaming\",\n  \"precio\": 1999.99,\n  \"stock\": 5,\n  \"categoria_id\": \"{{CATEGORY_ID}}\",\n  \"imagen_url\": \"imagen.png\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/productos",
+              "host": ["{{BASE_URL}}"],
+              "path": ["productos"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar Producto (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laptop Gaming Actualizada\",\n  \"precio\": 1799.99,\n  \"stock\": 10\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/productos/{{PRODUCT_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["productos", "{{PRODUCT_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar Producto (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/productos/{{PRODUCT_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["productos", "{{PRODUCT_ID}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📂 Categorías",
+      "item": [
+        {
+          "name": "Listar Categorías",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        pm.environment.set('CATEGORY_ID', jsonData.data[0].id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/categorias",
+              "host": ["{{BASE_URL}}"],
+              "path": ["categorias"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Categoría",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/categorias/{{CATEGORY_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["categorias", "{{CATEGORY_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Crear Categoría (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('CATEGORY_ID', jsonData.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gaming\",\n  \"descripcion\": \"Productos para gaming\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/categorias",
+              "host": ["{{BASE_URL}}"],
+              "path": ["categorias"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar Categoría (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gaming Profesional\",\n  \"descripcion\": \"Productos profesionales para gaming\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/categorias/{{CATEGORY_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["categorias", "{{CATEGORY_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar Categoría (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/categorias/{{CATEGORY_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["categorias", "{{CATEGORY_ID}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Órdenes",
+      "item": [
+        {
+          "name": "Listar Órdenes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        pm.environment.set('ORDER_ID', jsonData.data[0].id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Orden",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes/{{ORDER_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes", "{{ORDER_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Crear Orden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('ORDER_ID', jsonData.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"producto_id\": \"{{PRODUCT_ID}}\",\n      \"cantidad\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar Estado Orden (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"procesando\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes/{{ORDER_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes", "{{ORDER_ID}}"]
+            }
+          }
+        },
+        {
+          "name": "Cancelar Orden",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes/{{ORDER_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes", "{{ORDER_ID}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Transbank",
+      "item": [
+        {
+          "name": "Crear Pago Transbank",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.environment.set('TRANSBANK_TOKEN', jsonData.data.token);",
+                  "        console.log('✅ Token Transbank guardado:', jsonData.data.token.substring(0, 30) + '...');",
+                  "        console.log('🔗 URL de Transbank:', jsonData.data.url);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ordenId\": \"{{ORDER_ID}}\",\n  \"monto\": 4999.98,\n  \"metodoPago\": \"transbank\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes/pagar/crear",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes", "pagar", "crear"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar Pago Transbank",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{TRANSBANK_TOKEN}}\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes/pagar/confirmar",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes", "pagar", "confirmar"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Resultado de Pago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/ordenes/pagar/resultado/{{TRANSBANK_TOKEN}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["ordenes", "pagar", "resultado", "{{TRANSBANK_TOKEN}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
